@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Formato Testeo</title>
+
+<style>
+body{
+    font-family:Segoe UI,Arial;
+    background:#eef2f7;
+    margin:0;
+}
+
+header{
+    background:linear-gradient(90deg,#6c3cff,#3aa6ff);
+    color:white;
+    padding:20px;
+    text-align:center;
+}
+
+.container{
+    width:90%;
+    max-width:1000px;
+    margin:30px auto;
+}
+
+textarea{
+    width:100%;
+    height:900px;
+    margin-bottom:15px;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    font-family:consolas;
+    resize:vertical;
+}
+
+button{
+    background:#6c3cff;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    margin-right:10px;
+}
+
+button:hover{
+    background:#3aa6ff;
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+    <h1>Formato Testeo</h1>
+    <p>Convierte estructuras a formato compacto automáticamente</p>
+</header>
+
+<div class="container">
+
+    <textarea id="entrada" placeholder="Pega aquí tu estructura..."></textarea>
+
+    <div>
+        <button onclick="formatoTesteo()">Formato Testeo</button>
+        <button onclick="copiarResultado()">Copiar Resultado</button>
+        <button onclick="descargarPDF()">Descargar PDF</button>
+        <button onclick="limpiar()">Limpiar</button>
+    </div>
+
+    <textarea id="salida" placeholder="Resultado..." readonly></textarea>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+
+
+
+
+function formatoTesteo(){
+
+let texto = document.getElementById("entrada").value;
+
+/* REGEX UNIVERSAL PARA METADATA */
+
+let regex =
+/(_[A-Za-z0-9]+)\s*"([\s\S]*?)"\s*\[\s*value\s*=\s*(\d+)\s*\]\s*,?/gim;
+
+let resultado = texto.replace(
+regex,
+'$1 "$2" [value = $3],'
+);
+
+/* LIMPIEZAS ADICIONALES */
+
+resultado = resultado
+
+/* eliminar keycode */
+.replace(/\s*keycode\([^)]+\),?/g,"")
+
+/* eliminar factor */
+.replace(/\s*factor\([^)]+\),?/g,"")
+
+/* eliminar exclusive */
+.replace(/\s*exclusive/g,"")
+
+/* evitar dobles comas */
+.replace(/,\s*,/g, ",")
+
+/* cerrar correctamente */
+.replace(/,\s*}/g,"\n    }");
+
+document.getElementById("salida").value = resultado;
+
+}
+
+
+
+// Copiar resultado
+function copiarResultado(){
+let salida = document.getElementById("salida");
+salida.select();
+document.execCommand("copy");
+alert("Resultado copiado");
+}
+
+// PDF multipágina (SOLUCIÓN REAL)
+function descargarPDF(){
+
+const { jsPDF } = window.jspdf;
+let doc = new jsPDF();
+
+let texto = document.getElementById("salida").value;
+
+// Configuración
+let marginLeft = 10;
+let marginTop = 10;
+let lineHeight = 6;
+let pageHeight = doc.internal.pageSize.height;
+
+let lineas = doc.splitTextToSize(texto, 180);
+
+let y = marginTop;
+
+lineas.forEach((linea, index) => {
+
+    if (y + lineHeight > pageHeight) {
+        doc.addPage();
+        y = marginTop;
+    }
+
+    doc.text(linea, marginLeft, y);
+    y += lineHeight;
+
+});
+
+doc.save("resultado_formato_testeo.pdf");
+
+}
+
+// Limpiar campos
+function limpiar(){
+document.getElementById("entrada").value = "";
+document.getElementById("salida").value = "";
+}
+
+</script>
+
+</body>
+</html>
